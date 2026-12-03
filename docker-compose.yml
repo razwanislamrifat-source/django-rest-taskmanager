@@ -1,10 +1,11 @@
 services:
   db:
     image: postgres:15-alpine
+    env_file: .env
     environment:
-      POSTGRES_DB: taskmanager
-      POSTGRES_USER: django
-      POSTGRES_PASSWORD: localdev123
+      POSTGRES_DB: ${POSTGRES_DB:-taskmanager}
+      POSTGRES_USER: ${POSTGRES_USER:-django}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev123}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -17,16 +18,13 @@ services:
     build: .
     ports:
       - "8000:8000"
+    env_file: .env
     environment:
       DATABASE_URL: postgresql://django:localdev123@db:5432/taskmanager
-      DJANGO_SECRET_KEY: local-dev-secret-change-me
-      DEBUG: "True"
     depends_on:
       db:
         condition: service_healthy
     command: ["sh", "-c", "python manage.py migrate && gunicorn --bind 0.0.0.0:8000 --workers 2 --worker-tmp-dir /dev/shm --timeout 30 --access-logfile - taskmanager.wsgi:application"]
-    volumes:
-      - ./app:/app
 
 volumes:
   postgres_data:
