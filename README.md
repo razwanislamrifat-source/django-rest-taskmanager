@@ -1,30 +1,37 @@
-# Django REST API — Task Manager
+# Django REST API — Task Manager (DevOps Portfolio)
 
 ![CI](https://github.com/razwanislamrifat-source/django-rest-taskmanager/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue?style=flat-square&logo=python)
-![Django](https://img.shields.io/badge/Django-5.0-green?style=flat-square&logo=django)
+![Django](https://img.shields.io/badge/Django-6.0-green?style=flat-square&logo=django)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker)
 ![JWT](https://img.shields.io/badge/Auth-JWT-orange?style=flat-square)
 
-A production-ready REST API for task management built with Django REST Framework. Features JWT authentication, per-user data isolation, status/priority filtering, and a full CI pipeline with Trivy security scanning.
+A Django REST Framework task manager built as a DevOps portfolio project. The application is secondary; the focus is on the surrounding infrastructure, CI/CD, containerization, and production-grade configuration.
 
-## API Endpoints
+## What this demonstrates
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/register/` | None | Create account |
-| POST | `/api/auth/token/` | None | Get JWT token |
-| POST | `/api/auth/token/refresh/` | None | Refresh token |
-| GET | `/api/tasks/` | JWT | List my tasks |
-| POST | `/api/tasks/` | JWT | Create task |
-| GET | `/api/tasks/{id}/` | JWT | Get one task |
-| PUT | `/api/tasks/{id}/` | JWT | Update task |
-| PATCH | `/api/tasks/{id}/` | JWT | Partial update |
-| DELETE | `/api/tasks/{id}/` | JWT | Delete task |
+| DevOps practice | Implementation |
+|-----------------|----------------|
+| Containerization | Multi-stage Dockerfile, non-root user (`django`), minimal `python:3.12-slim` base |
+| Orchestration | Docker Compose with PostgreSQL service, health checks, named volume |
+| CI/CD | GitHub Actions pipeline: lint → pytest → Trivy container image scan |
+| 12-factor config | Environment-driven settings via `python-decouple` + `dj-database-url`; `.env` gitignored |
+| Production server | Gunicorn with workers, timeouts, access logging; WhiteNoise for static files |
+| Secrets management | No hardcoded secrets; `DJANGO_SECRET_KEY` and `DATABASE_URL` injected via env |
+| Rate limiting | DRF throttling (anon 20/hr, user 1000/day, register 20/hr) |
+| Security scanning | Trivy scanning built image for CRITICAL vulnerabilities on push to main |
+| Dependency pinning | Exact versions in `requirements.txt` |
+| Health checks | Container-level (`pg_isready`) + application-level (HTTP `/`) |
 
-Filter tasks: `GET /api/tasks/?status=todo&priority=high`
+## API (brief)
 
-## Local Setup
+- `POST /api/auth/register/` — create account
+- `POST /api/auth/token/` — JWT access/refresh
+- `GET|POST /api/tasks/` — list/create tasks (paginated, filtered by status/priority/search)
+- `GET|PUT|PATCH|DELETE /api/tasks/{id}/` — task CRUD
+- `GET /api/tasks/summary/` — task counts grouped by status and priority
+
+## Local setup
 
 ```bash
 git clone https://github.com/razwanislamrifat-source/django-rest-taskmanager.git
@@ -33,47 +40,39 @@ cp .env.example .env
 docker compose up -d
 ```
 
-API available at `http://localhost:8000`
+API at `http://localhost:8000`.
 
-## Quick Test
-
-```bash
-# Register
-curl -X POST http://localhost:8000/api/auth/register/ \
-  -H "Content-Type: application/json" \
-  -d '{"username":"razwan","password":"mypassword","email":"r@r.com"}'
-
-# Get token
-curl -X POST http://localhost:8000/api/auth/token/ \
-  -H "Content-Type: application/json" \
-  -d '{"username":"razwan","password":"mypassword"}'
-
-# Create task (use token from above)
-curl -X POST http://localhost:8000/api/tasks/ \
-  -H "Authorization: Bearer <token>" \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Learn DevOps","status":"in_progress","priority":"high"}'
-```
-
-## Tech Stack
-
-- **Backend:** Django 5.0 + Django REST Framework 3.15
-- **Auth:** JWT via `djangorestframework-simplejwt`
-- **Database:** PostgreSQL 15 (SQLite for tests)
-- **Container:** Docker + Docker Compose
-- **CI/CD:** GitHub Actions — lint → test → Trivy security scan
-- **Server:** Gunicorn (production-ready config)
-
-## Project Structure
+## Project structure
 
 ```
-├── app/
-│   ├── tasks/          # Task model, views, serializers, tests
-│   ├── users/          # Register endpoint
-│   ├── taskmanager/    # Settings, URLs, WSGI
-│   └── manage.py
-├── Dockerfile          # Multi-stage, non-root user
-├── docker-compose.yml
-├── .env.example
-└── .github/workflows/ci.yml
+app/              # Django project (taskmanager, tasks, users)
+frontend/         # Single-page HTML/JS UI served at root /
+Dockerfile        # Multi-stage, non-root build
+docker-compose.yml# Postgres + web services
+.github/ci.yml    # GitHub Actions: lint, test, Trivy scan
+requirements.txt  # Pinned production dependencies
+requirements-dev.txt # Test/lint dependencies
+.env.example      # Environment variable template
 ```
+
+## Known gaps (portfolio roadmap)
+
+These are intentional next steps to evolve this into a full DevOps showcase:
+
+- Kubernetes manifests (Deployment, Service, Ingress, ConfigMap, Secret, HPA, PDB)
+- IaC (Terraform/OpenTofu) for infrastructure provisioning
+- GitOps (ArgoCD / Flux) for continuous deployment
+- Observability stack (Prometheus, Grafana, Loki, Jaeger)
+- Secret management at scale (Vault, K8s External Secrets, cloud secret manager)
+- Reverse proxy / load balancer (Nginx, Traefik, HAProxy) in front of Gunicorn
+- Resource requests & limits, PodDisruptionBudgets
+- Dependency scanning (Dependabot / Renovate / Snyk)
+- SBOM generation and image signing (Cosign)
+- Multi-environment separation (dev / staging / prod)
+- Zero-downtime migration strategy and Postgres backup/restore
+- Automated rollback, blue-green / canary deployments
+- SLI/SLO definitions and runbooks
+
+## License
+
+MIT
