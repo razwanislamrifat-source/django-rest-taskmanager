@@ -34,7 +34,9 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt pytest pytest-django flake8
+        run: |
+          pip install -r app/requirements.txt
+          pip install -r requirements-dev.txt pytest-django flake8
 
       - name: Lint
         run: flake8 app --count --select=E9,F63,F7,F82 --show-source --statistics
