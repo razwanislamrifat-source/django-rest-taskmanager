@@ -6,7 +6,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /build
 COPY requirements.txt .
-RUN pip install --no-cache-dir --user -r requirements.txt
+RUN pip install --no-cache-dir --prefix /install -r requirements.txt
 
 FROM python:3.12-slim
 
@@ -19,7 +19,7 @@ RUN useradd -m -u 1000 django
 
 WORKDIR /app
 
-COPY --from=builder /root/.local /home/django/.local
+COPY --from=builder /install /usr/local
 COPY --chown=django:django app/ .
 
 USER django
