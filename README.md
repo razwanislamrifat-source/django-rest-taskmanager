@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/razwanislamrifat-source/django-rest-taskmanager/actions/workflows/ci.yml/badge.svg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue?style=flat-square&logo=python)
-![Django](https://img.shields.io/badge/Django-6.0-green?style=flat-square&logo=django)
+![Django](https://img.shields.io/badge/Django-5.1-green?style=flat-square&logo=django)
 ![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker)
 ![JWT](https://img.shields.io/badge/Auth-JWT-orange?style=flat-square)
 
@@ -49,7 +49,7 @@ app/              # Django project (taskmanager, tasks, users)
 frontend/         # Single-page HTML/JS UI served at root /
 Dockerfile        # Multi-stage, non-root build
 docker-compose.yml# Postgres + web services
-.github/ci.yml    # GitHub Actions: lint, test, Trivy scan
+.github/workflows/ci.yml    # GitHub Actions: lint, test, Trivy scan
 requirements.txt  # Pinned production dependencies
 requirements-dev.txt # Test/lint dependencies
 .env.example      # Environment variable template
