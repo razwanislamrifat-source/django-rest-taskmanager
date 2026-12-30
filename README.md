@@ -37,8 +37,19 @@ A Django REST Framework task manager built as a DevOps portfolio project. The ap
 git clone https://github.com/razwanislamrifat-source/django-rest-taskmanager.git
 cd django-rest-taskmanager
 cp .env.example .env
+python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Copy the generated value into the `DJANGO_SECRET_KEY` entry in `.env`, then
+start the services:
+
+```bash
 docker compose up -d
 ```
+
+The app refuses to start if `DJANGO_SECRET_KEY` is blank or still has the
+example placeholder. `.env` is gitignored; do not commit or share the generated
+secret.
 
 API at `http://localhost:8000`.
 
