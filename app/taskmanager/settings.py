@@ -2,9 +2,14 @@ from pathlib import Path
 from datetime import timedelta
 import dj_database_url
 from decouple import config
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = config('DJANGO_SECRET_KEY')
+SECRET_KEY = config('DJANGO_SECRET_KEY', default='')
+if not SECRET_KEY or SECRET_KEY == 'your-secret-key-here-change-this':
+    raise ImproperlyConfigured(
+        'DJANGO_SECRET_KEY must be set to a unique secret; do not use the example placeholder.'
+    )
 DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('DJANGO_ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
 
