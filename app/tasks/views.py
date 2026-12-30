@@ -32,10 +32,8 @@ class TaskViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['get'])
     def summary(self, request):
         queryset = self.get_queryset()
-        # Group by status
         status_counts = queryset.values('status').annotate(count=Count('id'))
         status_summary = {item['status']: item['count'] for item in status_counts}
-        # Group by priority
         priority_counts = queryset.values('priority').annotate(count=Count('id'))
         priority_summary = {item['priority']: item['count'] for item in priority_counts}
         return Response({

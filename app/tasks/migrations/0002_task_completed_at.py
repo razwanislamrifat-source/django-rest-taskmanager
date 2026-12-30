@@ -1,4 +1,3 @@
-# Generated manually for completed_at field
 from django.db import migrations, models
 
 
