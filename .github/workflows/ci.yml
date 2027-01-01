@@ -59,7 +59,7 @@ jobs:
         run: docker build -t scan-target .
 
       - name: Trivy scan
-        uses: aquasecurity/trivy-action@0.53.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: scan-target
           format: table
