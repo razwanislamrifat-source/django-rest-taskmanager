@@ -36,20 +36,29 @@ A Django REST Framework task manager built as a DevOps portfolio project. The ap
 ```bash
 git clone https://github.com/razwanislamrifat-source/django-rest-taskmanager.git
 cd django-rest-taskmanager
-cp .env.example .env
-python3 -c "import secrets; print(secrets.token_urlsafe(50))"
-```
-
-Copy the generated value into the `DJANGO_SECRET_KEY` entry in `.env`, then
-start the services:
-
-```bash
+python3 scripts/init_dev_env.py
 docker compose up -d
 ```
 
-The app refuses to start if `DJANGO_SECRET_KEY` is blank or still has the
-example placeholder. `.env` is gitignored; do not commit or share the generated
-secret.
+The environment helper refuses to overwrite an existing `.env`, checks that
+Git ignores it, and generates Django and PostgreSQL credentials without
+printing them. It updates `DATABASE_URL` to match the generated database
+password. On POSIX systems it creates the file with mode `0600`.
+
+For host-side verification, install the project dependencies in a virtual
+environment and run:
+
+```bash
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+bash scripts/verify-core.sh
+```
+
+The verification script runs the helper tests, Django checks, migration drift
+checks, API tests, and CI's current fatal-error lint checks. It uses a
+temporary SQLite database and an ephemeral Django secret unless those
+environment variables are explicitly set.
 
 API at `http://localhost:8000`.
 
