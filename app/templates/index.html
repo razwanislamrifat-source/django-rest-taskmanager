@@ -22,6 +22,8 @@
   .task:last-child{border-bottom:none}
   .task-title{font-weight:600;font-size:1rem}
   .task-meta{font-size:.75rem;color:var(--muted)}
+  .task-actions{display:flex;align-items:center;gap:.5rem}
+  .task-actions button{white-space:nowrap}
   .badge{font-size:.7rem;padding:.15rem .45rem;border-radius:999px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);margin-left:.25rem}
   .status-todo{color:#93c5fd}
   .status-in_progress{color:#fbbf24}
@@ -146,7 +148,10 @@ function renderTasks(tasks){
           <span class="badge status-${t.status}">${t.status}</span>
         </div>
       </div>
-      <div style="font-size:.85rem;color:var(--muted)">${new Date(t.created_at).toLocaleString()}</div>
+      <div class="task-actions">
+        <div style="font-size:.85rem;color:var(--muted)">${new Date(t.created_at).toLocaleString()}</div>
+        <button onclick="toggleTaskStatus(${t.id}, '${t.status === 'done' ? 'todo' : 'done'}')">${t.status === 'done' ? 'Undo' : 'Mark Done'}</button>
+      </div>
     </div>`).join('');
 }
 
@@ -166,6 +171,18 @@ async function createTask(){
     });
     if(res.ok){ document.getElementById('newTitle').value=''; document.getElementById('newDesc').value=''; document.getElementById('createMsg').textContent='Task added'; document.getElementById('createMsg').style.color='var(--accent)'; loadTasks(); }
     else { const err = await res.json().catch(()=>{}); document.getElementById('createMsg').textContent = (err && (err.detail || JSON.stringify(err))) || 'Failed to add task'; document.getElementById('createMsg').style.color='var(--danger)'; }
+  }catch(e){ document.getElementById('createMsg').textContent = 'Network error'; document.getElementById('createMsg').style.color='var(--danger)'; }
+}
+
+async function toggleTaskStatus(id, newStatus){
+  try{
+    const res = await fetch(`${API}/tasks/${id}/`, {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+      body: JSON.stringify({status:newStatus})
+    });
+    if(res.ok){ loadTasks(); }
+    else { const err = await res.json().catch(()=>{}); document.getElementById('createMsg').textContent = (err && (err.detail || JSON.stringify(err))) || 'Failed to update task'; document.getElementById('createMsg').style.color='var(--danger)'; }
   }catch(e){ document.getElementById('createMsg').textContent = 'Network error'; document.getElementById('createMsg').style.color='var(--danger)'; }
 }
 </script>
